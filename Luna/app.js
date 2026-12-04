@@ -16,15 +16,15 @@ const christmasConfig = {
     },
     {
       file: "videos/sample.mp4",
-      message: "Merry Christmas, Luna! ❤️"
+      message: "Hi, Luna! ❤️"
     },
     {
       file: "videos/luna2.mp4",
-      message: "I love belly rubs and snuggles 🥰"
+      message: "I love belly rubs and snuggles"
     },
     {
       file: "videos/luna3.mp4",
-      message: "Eat your deen-ur 🍲"
+      message: "Eat your deen-orr"
     }
   ]
 };
