@@ -1,6 +1,6 @@
+
 // =====================================
 // PERSONALIZED CHRISTMAS SETTINGS
-// Change these details for each person
 // =====================================
 
 const christmasConfig = {
@@ -9,139 +9,280 @@ const christmasConfig = {
   christmasYear: "2026",
   photo: "images/luna.jpeg",
 
-    videos: [
-    {
-      file: "videos/santa.mp4",
-      message: "Merry Christmas, Luna! 🎅❤️"
-    },
-    {
-      file: "videos/sample.mp4",
-      message: "Hi, Luna! ❤️"
-    },
-    {
-      file: "videos/luna2.mp4",
-      message: "I love belly rubs and snuggles"
-    },
-    {
-      file: "videos/luna3.mp4",
-      message: "Eat your deen-orr"
-    }
-  ]
+  // GitHub video folder
+  githubApi:
+    "https://api.github.com/repos/hoveychristmas/2026/contents/Luna/videos"
 };
 
 // =====================================
 // PAGE PERSONALIZATION
 // =====================================
 
-document.title = `Hovey Homemade Christmas ${christmasConfig.christmasYear}`;
+document.title =
+  `Hovey Homemade Christmas ${christmasConfig.christmasYear}`;
 
-document.getElementById("christmas-greeting").textContent =
-  `Merry Christmas, ${christmasConfig.recipientName}! ❤️`;
+const greeting = document.getElementById("christmas-greeting");
+if (greeting) {
+  greeting.textContent =
+    `Merry Christmas, ${christmasConfig.recipientName}! ❤️`;
+}
 
-document.getElementById("made-with-love").textContent =
-  `Made with love by ${christmasConfig.senderName}`;
+const signature = document.getElementById("made-with-love");
+if (signature) {
+  signature.textContent =
+    `Made with love by ${christmasConfig.senderName}`;
+}
 
-document.getElementById("christmas-year").textContent =
-  `Christmas ${christmasConfig.christmasYear}`;
+const yearDisplay = document.getElementById("christmas-year");
+if (yearDisplay) {
+  yearDisplay.textContent =
+    `Christmas ${christmasConfig.christmasYear}`;
+}
 
-const recipientPhoto = document.getElementById("recipient-photo");
-recipientPhoto.src = christmasConfig.photo;
-recipientPhoto.alt = `${christmasConfig.recipientName}'s Christmas portrait`;
+const recipientPhoto =
+  document.getElementById("recipient-photo");
 
-
+if (recipientPhoto) {
+  recipientPhoto.src = christmasConfig.photo;
+  recipientPhoto.alt =
+    `${christmasConfig.recipientName}'s Christmas portrait`;
+}
 
 // =====================================
-// VIDEO PLAYER
+// AUTOMATIC VIDEO DISCOVERY
 // =====================================
 
-const videos = christmasConfig.videos;
-
+let videos = [];
 let firstPlay = true;
 let lastVideoIndex = -1;
 let shuffleBag = [];
+let videoLibraryReady = false;
 
-const videoPlayer = document.getElementById("surprise-video");
-const videoPlaceholder = document.getElementById("video-placeholder");
-const playButton = document.getElementById("play-surprise");
-const videoMessage = document.getElementById("video-message");
+// Existing videos used if GitHub's API is unavailable
+const fallbackVideos = [
+  "santa.mp4",
+  "sample.mp4",
+  "luna2.mp4",
+  "luna3.mp4"
+];
 
-// Shuffle an array using Fisher-Yates
+// =====================================
+// VIDEO PLAYER ELEMENTS
+// =====================================
+
+const videoPlayer =
+  document.getElementById("surprise-video");
+
+const videoPlaceholder =
+  document.getElementById("video-placeholder");
+
+const playButton =
+  document.getElementById("play-surprise");
+
+const videoMessage =
+  document.getElementById("video-message");
+
+// =====================================
+// FIND ALL VIDEOS IN GITHUB FOLDER
+// =====================================
+
+async function loadVideoLibrary() {
+
+  try {
+
+    const response = await fetch(christmasConfig.githubApi);
+
+    if (!response.ok) {
+      throw new Error("Unable to access GitHub video folder");
+    }
+
+    const files = await response.json();
+
+    const mp4Files = files.filter(file =>
+      file.type === "file" &&
+      file.name.toLowerCase().endsWith(".mp4")
+    );
+
+    // Santa must always be first in the collection
+    const santa = mp4Files.find(file =>
+      file.name.toLowerCase() === "santa.mp4"
+    );
+
+    if (!santa) {
+      throw new Error("Santa video not found");
+    }
+
+    // All remaining videos are included automatically
+    const otherVideos = mp4Files
+      .filter(file => file !== santa)
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const allFiles = [santa, ...otherVideos];
+
+    videos = allFiles.map(file => ({
+      file:
+        `videos/${encodeURIComponent(file.name)}` +
+        `?v=${encodeURIComponent(file.sha)}`
+    }));
+
+    console.log(
+      `Christmas video library loaded: ${videos.length} videos`
+    );
+
+  } catch (error) {
+
+    console.warn(
+      "Automatic video discovery failed. Using fallback list.",
+      error
+    );
+
+    videos = fallbackVideos.map(name => ({
+      file: `videos/${name}`
+    }));
+
+  }
+
+  videoLibraryReady = true;
+
+  playButton.disabled = false;
+  playButton.textContent = "▶ Play My Christmas Surprise!";
+
+}
+
+// =====================================
+// SHUFFLE SYSTEM
+// =====================================
+
 function shuffleVideos(array) {
+
   const shuffled = [...array];
 
   for (let i = shuffled.length - 1; i > 0; i--) {
+
     const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+
+    [shuffled[i], shuffled[j]] =
+      [shuffled[j], shuffled[i]];
+
   }
 
   return shuffled;
+
 }
 
-// Fill the shuffle bag with every video
+// Fill shuffle bag with every video
 function refillShuffleBag() {
+
   shuffleBag = shuffleVideos(
     videos.map((video, index) => index)
   );
 
-  // Prevent an immediate repeat across rounds
+  // Prevent an immediate repeat between rounds
   if (
     shuffleBag.length > 1 &&
     shuffleBag[shuffleBag.length - 1] === lastVideoIndex
   ) {
+
     [shuffleBag[0], shuffleBag[shuffleBag.length - 1]] =
       [shuffleBag[shuffleBag.length - 1], shuffleBag[0]];
+
   }
+
 }
 
-// Initial opening screen
+// =====================================
+// INITIAL OPENING SCREEN
+// =====================================
+
 videoPlayer.classList.remove("active");
 videoPlayer.removeAttribute("src");
-videoMessage.classList.remove("active");
+
+if (videoMessage) {
+  videoMessage.classList.remove("active");
+}
+
 videoPlaceholder.style.display = "block";
 
+playButton.disabled = true;
+playButton.textContent = "Preparing your Christmas surprises...";
+
+// =====================================
+// PLAY NEXT VIDEO
+// =====================================
+
 playButton.addEventListener("click", function () {
+
+  if (!videoLibraryReady || videos.length === 0) {
+    return;
+  }
+
   let selectedIndex;
 
   if (firstPlay) {
-    // Always play Santa first
+
+    // Santa ALWAYS plays first
     selectedIndex = 0;
     firstPlay = false;
+
   } else {
-    // Refill when all videos have played
+
+    // Refill after all videos have played
     if (shuffleBag.length === 0) {
       refillShuffleBag();
     }
 
-    // Take the next video from the shuffled bag
     selectedIndex = shuffleBag.pop();
+
   }
 
   lastVideoIndex = selectedIndex;
 
   const selectedVideo = videos[selectedIndex];
 
+  // Load selected video
   videoPlayer.src = selectedVideo.file;
   videoPlayer.controls = true;
   videoPlayer.volume = 0.5;
   videoPlayer.classList.add("active");
 
+  // Hide opening photograph
   videoPlaceholder.style.display = "none";
 
-  videoMessage.textContent = selectedVideo.message;
-  videoMessage.classList.add("active");
+  // No personalized text overlay
+  if (videoMessage) {
+    videoMessage.classList.remove("active");
+  }
 
   playButton.textContent = "▶ Play Another Surprise!";
 
   videoPlayer.load();
-  videoPlayer.play();
+
+  videoPlayer.play().catch(error => {
+    console.warn("Video playback could not start:", error);
+  });
+
 });
+
+// =====================================
+// WHEN VIDEO FINISHES
+// =====================================
 
 videoPlayer.addEventListener("ended", function () {
-  videoMessage.classList.remove("active");
 
-  // Hide the video controls when playback ends
+  if (videoMessage) {
+    videoMessage.classList.remove("active");
+  }
+
+  // Hide video controls when playback ends
   videoPlayer.controls = false;
 
-  // Invite the recipient to play another surprise
+  // Invite another surprise
   playButton.textContent = "▶ Play Another Surprise!";
+
 });
+
+// =====================================
+// START AUTOMATIC VIDEO DISCOVERY
+// =====================================
+
+loadVideoLibrary();
