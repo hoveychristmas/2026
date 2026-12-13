@@ -147,9 +147,7 @@ async function loadVideoLibrary() {
 
     videos = allFiles.map(file => ({
       name: file.name,
-      file:
-        `videos/${encodeURIComponent(file.name)}` +
-        `?v=${encodeURIComponent(file.sha)}`,
+      file: file.download_url
       message: getVideoMessage(file.name)
     }));
 
