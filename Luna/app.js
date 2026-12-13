@@ -11,7 +11,7 @@ const christmasConfig = {
 
   // Automatically use the recipient's GitHub folder
   githubApi:
-  "https://api.github.com/repos/hoveychristmas/2026/Luna/videos"
+  "https://api.github.com/repos/hoveychristmas/2026/contents/Luna/videos"
 };
 
 
@@ -87,10 +87,10 @@ let shuffleBag = [];
 let videoLibraryReady = false;
 
 const fallbackVideos = [
-  "santa.mp4",
-  "sample.mp4",
-  "luna2.mp4",
-  "luna3.mp4"
+  "2026-santa.mp4",
+  "2026-memory.mp4",
+  "2026-laugh.mp4",
+  "2026-love.mp4"
 ];
 
 // =====================================
