@@ -172,22 +172,18 @@ function shuffleVideos(array) {
 
 // Fill shuffle bag with every video
 function refillShuffleBag() {
-
   shuffleBag = shuffleVideos(
     videos.map((video, index) => index)
   );
 
-  // Prevent an immediate repeat between rounds
+  // Prevent an immediate repeat between rotations
   if (
     shuffleBag.length > 1 &&
     shuffleBag[shuffleBag.length - 1] === lastVideoIndex
   ) {
-
     [shuffleBag[0], shuffleBag[shuffleBag.length - 1]] =
       [shuffleBag[shuffleBag.length - 1], shuffleBag[0]];
-
   }
-
 }
 
 // =====================================
@@ -218,24 +214,26 @@ playButton.addEventListener("click", function () {
 
   let selectedIndex;
 
-  if (firstPlay) {
+if (firstPlay) {
+  // Santa always plays first
+  selectedIndex = 0;
+  firstPlay = false;
 
-    // Santa ALWAYS plays first
-    selectedIndex = 0;
-    firstPlay = false;
+  // First rotation includes every video EXCEPT Santa
+  shuffleBag = shuffleVideos(
+    videos.map((video, index) => index).filter(index => index !== 0)
+  );
 
-  } else {
-
-    // Refill after all videos have played
-    if (shuffleBag.length === 0) {
-      refillShuffleBag();
-    }
-
-    selectedIndex = shuffleBag.pop();
-
+} else {
+  // Start a new rotation only after every video has played
+  if (shuffleBag.length === 0) {
+    refillShuffleBag();
   }
 
-  lastVideoIndex = selectedIndex;
+  selectedIndex = shuffleBag.pop();
+}
+
+lastVideoIndex = selectedIndex;
 
   const selectedVideo = videos[selectedIndex];
 
