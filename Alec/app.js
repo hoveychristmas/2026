@@ -4,14 +4,14 @@
 // =====================================
 
 const christmasConfig = {
-  recipientName: "Luna",
-  senderName: "Daddie",
+  recipientName: "Alec",
+  senderName: "Dad",
   christmasYear: "2026",
   photo: "images/recipient.jpeg",
 
   // Automatically use the recipient's GitHub folder
   githubApi:
-  "https://api.github.com/repos/hoveychristmas/2026/contents/Luna/videos"
+  "https://api.github.com/repos/hoveychristmas/2026/contents/Alec/videos"
 };
 
 
@@ -147,7 +147,7 @@ async function loadVideoLibrary() {
 
     videos = allFiles.map(file => ({
       name: file.name,
-      file: file.download_url
+      file: file.download_url,
       message: getVideoMessage(file.name)
     }));
 
