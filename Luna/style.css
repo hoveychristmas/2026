@@ -263,6 +263,7 @@ footer .year {
   transform: scale(0.98);
   background: var(--deep-green);
 }
+
 .video-message {
   display: none;
   position: absolute;
@@ -283,4 +284,15 @@ footer .year {
 
 .video-message.active {
   display: block;
+}
+
+.video-frame {
+  position: relative;
+  background: var(--deep-green);
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

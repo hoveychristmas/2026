@@ -5,14 +5,39 @@
 
 const christmasConfig = {
   recipientName: "Luna",
-  senderName: "Dadders",
+  senderName: "Daddie",
   christmasYear: "2026",
-  photo: "images/luna.jpeg",
+  photo: "images/recipient.jpeg",
 
-  // GitHub video folder
+  // Automatically use the recipient's GitHub folder
   githubApi:
-    "https://api.github.com/repos/hoveychristmas/2026/contents/Luna/videos"
+    `https://api.github.com/repos/hoveychristmas/2026/contents/${encodeURIComponent("Luna")}/videos`
 };
+
+
+// =====================================
+// PERSONALIZED VIDEO MESSAGES
+// =====================================
+
+const videoMessages = {
+  "2026-santa.mp4":
+    `Merry Christmas, ${christmasConfig.recipientName}! 🎅❤️`,
+
+  "2026-memory.mp4":
+    `A special Christmas memory for you, ${christmasConfig.recipientName}! ❤️`,
+
+  "2026-laugh.mp4":
+    `Hope this brings a smile, ${christmasConfig.recipientName}! 😄❤️`,
+
+  "2026-love.mp4":
+    `Sending you lots of love, ${christmasConfig.recipientName}! ❤️`
+};
+
+function getVideoMessage(filename) {
+  return videoMessages[filename.toLowerCase()] ||
+    `Merry Christmas, ${christmasConfig.recipientName}! ❤️`;
+}
+
 
 // =====================================
 // PAGE PERSONALIZATION
@@ -22,18 +47,21 @@ document.title =
   `Hovey Homemade Christmas ${christmasConfig.christmasYear}`;
 
 const greeting = document.getElementById("christmas-greeting");
+
 if (greeting) {
   greeting.textContent =
     `Merry Christmas, ${christmasConfig.recipientName}! ❤️`;
 }
 
 const signature = document.getElementById("made-with-love");
+
 if (signature) {
   signature.textContent =
     `Made with love by ${christmasConfig.senderName}`;
 }
 
 const yearDisplay = document.getElementById("christmas-year");
+
 if (yearDisplay) {
   yearDisplay.textContent =
     `Christmas ${christmasConfig.christmasYear}`;
@@ -58,7 +86,6 @@ let lastVideoIndex = -1;
 let shuffleBag = [];
 let videoLibraryReady = false;
 
-// Existing videos used if GitHub's API is unavailable
 const fallbackVideos = [
   "santa.mp4",
   "sample.mp4",
@@ -103,16 +130,15 @@ async function loadVideoLibrary() {
       file.name.toLowerCase().endsWith(".mp4")
     );
 
-    // Santa must always be first in the collection
+    // Santa must always be first
     const santa = mp4Files.find(file =>
-      file.name.toLowerCase() === "santa.mp4"
+      file.name.toLowerCase() === "2026-santa.mp4"
     );
 
     if (!santa) {
       throw new Error("Santa video not found");
     }
 
-    // All remaining videos are included automatically
     const otherVideos = mp4Files
       .filter(file => file !== santa)
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -120,9 +146,11 @@ async function loadVideoLibrary() {
     const allFiles = [santa, ...otherVideos];
 
     videos = allFiles.map(file => ({
+      name: file.name,
       file:
         `videos/${encodeURIComponent(file.name)}` +
-        `?v=${encodeURIComponent(file.sha)}`
+        `?v=${encodeURIComponent(file.sha)}`,
+      message: getVideoMessage(file.name)
     }));
 
     console.log(
@@ -137,7 +165,9 @@ async function loadVideoLibrary() {
     );
 
     videos = fallbackVideos.map(name => ({
-      file: `videos/${name}`
+      name: name,
+      file: `videos/${name}`,
+      message: getVideoMessage(name)
     }));
 
   }
@@ -170,8 +200,8 @@ function shuffleVideos(array) {
 
 }
 
-// Fill shuffle bag with every video
 function refillShuffleBag() {
+
   shuffleBag = shuffleVideos(
     videos.map((video, index) => index)
   );
@@ -184,6 +214,7 @@ function refillShuffleBag() {
     [shuffleBag[0], shuffleBag[shuffleBag.length - 1]] =
       [shuffleBag[shuffleBag.length - 1], shuffleBag[0]];
   }
+
 }
 
 // =====================================
@@ -195,6 +226,7 @@ videoPlayer.removeAttribute("src");
 
 if (videoMessage) {
   videoMessage.classList.remove("active");
+  videoMessage.textContent = "";
 }
 
 videoPlaceholder.style.display = "block";
@@ -214,26 +246,30 @@ playButton.addEventListener("click", function () {
 
   let selectedIndex;
 
-if (firstPlay) {
-  // Santa always plays first
-  selectedIndex = 0;
-  firstPlay = false;
+  if (firstPlay) {
 
-  // First rotation includes every video EXCEPT Santa
-  shuffleBag = shuffleVideos(
-    videos.map((video, index) => index).filter(index => index !== 0)
-  );
+    // Santa always plays first
+    selectedIndex = 0;
+    firstPlay = false;
 
-} else {
-  // Start a new rotation only after every video has played
-  if (shuffleBag.length === 0) {
-    refillShuffleBag();
+    // First rotation includes every video EXCEPT Santa
+    shuffleBag = shuffleVideos(
+      videos.map((video, index) => index)
+        .filter(index => index !== 0)
+    );
+
+  } else {
+
+    // Start a new rotation only after every video has played
+    if (shuffleBag.length === 0) {
+      refillShuffleBag();
+    }
+
+    selectedIndex = shuffleBag.pop();
+
   }
 
-  selectedIndex = shuffleBag.pop();
-}
-
-lastVideoIndex = selectedIndex;
+  lastVideoIndex = selectedIndex;
 
   const selectedVideo = videos[selectedIndex];
 
@@ -243,13 +279,14 @@ lastVideoIndex = selectedIndex;
   videoPlayer.volume = 0.5;
   videoPlayer.classList.add("active");
 
+  // Show personalized message
+  if (videoMessage) {
+    videoMessage.textContent = selectedVideo.message;
+    videoMessage.classList.add("active");
+  }
+
   // Hide opening photograph
   videoPlaceholder.style.display = "none";
-
-  // No personalized text overlay
-  if (videoMessage) {
-    videoMessage.classList.remove("active");
-  }
 
   playButton.textContent = "▶ Play Another Surprise!";
 
