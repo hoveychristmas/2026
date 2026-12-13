@@ -11,7 +11,7 @@ const christmasConfig = {
 
   // Automatically use the recipient's GitHub folder
   githubApi:
-    `https://api.github.com/repos/hoveychristmas/2026/contents/${encodeURIComponent("Luna")}/videos`
+  "https://api.github.com/repos/hoveychristmas/2026/contents/Luna/videos"
 };
 
 
