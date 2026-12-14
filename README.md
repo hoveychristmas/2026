@@ -7,7 +7,13 @@ Welcome to the Hovey Family Christmas Project!
 
 Each family member has a personalized Christmas experience.
 
-* Luna: luna/
+* Luna: Luna/
+* Luna: Kendra/
+* Luna: Alec/
+* Luna: Sarah/
+* Luna: Alana/
+* Luna: Nick/
+
 
 Project Structure
 

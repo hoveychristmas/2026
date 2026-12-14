@@ -5,7 +5,7 @@
 
 const christmasConfig = {
   recipientName: "Alec",
-  senderName: "Dad",
+  senderName: "Fid-Dad",
   christmasYear: "2026",
   photo: "images/recipient.jpeg",
 
